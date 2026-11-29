@@ -5,7 +5,7 @@ import * as sdk from '@hermes/plugin-sdk';
 
 const ROUTE = '/unifi';
 const PRODUCT_ICON = 'target';
-const PLUGIN_VERSION = '0.4.0';
+const PLUGIN_VERSION = '0.4.1';
 let ctx;
 let preferences;
 const activeProfile = () => host.state?.profile?.get?.() || 'default';
@@ -22,10 +22,18 @@ const openAgentSettings = () => host.navigate(`/settings?${new URLSearchParams({
 const openSettings = () => host.navigate(sdk.pluginSettingsHref?.('unifi') ?? '/settings?tab=plugins&plugin=unifi');
 const icon = (name, size) => sdk.Codicon ? jsx(sdk.Codicon, { name, size }) : jsx('span', { className: `codicon codicon-${name}`, style: { fontSize: size }, 'aria-hidden': true });
 const APPEARANCE = {
-  match: ['Match Desktop', 'device-desktop'],
-  system: ['System', 'color-mode'],
-  light: ['Light', 'sun'],
-  dark: ['Dark', 'moon'],
+  match: ['Match Desktop', 'match'],
+  system: ['System', 'system'],
+  light: ['Light', 'light'],
+  dark: ['Dark', 'dark'],
+};
+// Exact approved Scrinium Toolbar icons geometry. UniFi supplies the ink.
+const TOOLBAR_GLYPHS = {
+  match: "M 3.25 3 H 16.75 Q 18.5 3 18.5 4.75 V 11.85 Q 18.5 13.6 16.75 13.6 H 11.45 L 11.83 15.35 H 13.6 Q 14.4 15.35 14.4 16.15 V 16.25 Q 14.4 17.05 13.6 17.05 H 6.4 Q 5.6 17.05 5.6 16.25 V 16.15 Q 5.6 15.35 6.4 15.35 H 8.17 L 8.55 13.6 H 3.25 Q 1.5 13.6 1.5 11.85 V 4.75 Q 1.5 3 3.25 3 Z M 3.25 5.23 V 10.85 Q 3.25 11.35 3.75 11.35 H 16.25 Q 16.75 11.35 16.75 10.85 V 5.23 Q 16.75 4.73 16.25 4.73 H 3.75 Q 3.25 4.73 3.25 5.23 Z",
+  system: "M 9.25 2.0 C 13.668 2 17.25 5.582 17.25 10 C 17.25 14.418 13.668 18 9.25 18 C 4.832 18 1.25 14.418 1.25 10 C 1.25 5.582 4.832 2 9.25 2 Z M 9.25 3.7 C 5.770 3.7 2.95 6.520 2.95 10 C 2.95 13.480 5.770 16.3 9.25 16.3 Z",
+  light: "M 10 6.55 C 11.905 6.55 13.45 8.095 13.45 10 C 13.45 11.905 11.905 13.45 10 13.45 C 8.095 13.45 6.55 11.905 6.55 10 C 6.55 8.095 8.095 6.55 10 6.55 Z M 16.2 10 L 18.25 10 M 14.384 14.384 L 15.834 15.834 M 10 16.2 L 10 18.25 M 5.616 14.384 L 4.166 15.834 M 3.8 10 L 1.75 10 M 5.616 5.616 L 4.166 4.166 M 10 3.8 L 10 1.75 M 14.384 5.616 L 15.834 4.166",
+  dark: "M 12.22 2.72 C 7.94 1.48 3.18 4.46 2.75 9.21 C 2.32 13.91 5.87 17.61 10.45 17.65 C 13.35 17.68 16.06 16.04 17.35 13.50 C 14.30 14.09 11.58 12.68 10.36 10.19 C 9.13 7.68 9.95 4.60 12.22 2.72 Z",
+  settings: "M 7.801 3.81 Q 7.961 3.744 8.115 3.456 L 8.71 2.339 Q 8.864 2.051 9.25 2.051 L 10.75 2.051 Q 11.136 2.051 11.29 2.339 L 11.885 3.456 Q 12.039 3.744 12.199 3.81 L 12.822 4.068 Q 12.982 4.135 13.294 4.04 L 14.505 3.671 Q 14.817 3.576 15.091 3.849 L 16.151 4.909 Q 16.424 5.183 16.329 5.495 L 15.96 6.706 Q 15.865 7.018 15.932 7.178 L 16.19 7.801 Q 16.256 7.961 16.544 8.115 L 17.661 8.71 Q 17.949 8.864 17.949 9.25 L 17.949 10.75 Q 17.949 11.136 17.661 11.29 L 16.544 11.885 Q 16.256 12.039 16.19 12.199 L 15.932 12.822 Q 15.865 12.982 15.96 13.294 L 16.329 14.505 Q 16.424 14.817 16.151 15.091 L 15.091 16.151 Q 14.817 16.424 14.505 16.329 L 13.294 15.96 Q 12.982 15.865 12.822 15.932 L 12.199 16.19 Q 12.039 16.256 11.885 16.544 L 11.29 17.661 Q 11.136 17.949 10.75 17.949 L 9.25 17.949 Q 8.864 17.949 8.71 17.661 L 8.115 16.544 Q 7.961 16.256 7.801 16.19 L 7.178 15.932 Q 7.018 15.865 6.706 15.96 L 5.495 16.329 Q 5.183 16.424 4.909 16.151 L 3.849 15.091 Q 3.576 14.817 3.671 14.505 L 4.04 13.294 Q 4.135 12.982 4.068 12.822 L 3.81 12.199 Q 3.744 12.039 3.456 11.885 L 2.339 11.29 Q 2.051 11.136 2.051 10.75 L 2.051 9.25 Q 2.051 8.864 2.339 8.71 L 3.456 8.115 Q 3.744 7.961 3.81 7.801 L 4.068 7.178 Q 4.135 7.018 4.04 6.706 L 3.671 5.495 Q 3.576 5.183 3.849 4.909 L 4.909 3.849 Q 5.183 3.576 5.495 3.671 L 6.706 4.04 Q 7.018 4.135 7.178 4.068 Z M 10 7.52 C 11.37 7.52 12.48 8.63 12.48 10 C 12.48 11.37 11.37 12.48 10 12.48 C 8.63 12.48 7.52 11.37 7.52 10 C 7.52 8.63 8.63 7.52 10 7.52 Z",
 };
 const validAppearance = value => typeof value === 'string' && Object.hasOwn(APPEARANCE, value) ? value : 'match';
 const MODES = ['light', 'dark'];
@@ -290,7 +298,8 @@ const CHROME_CSS = `
 .unifi-shell .brand-title h1{font-size:20px;font-weight:750;letter-spacing:-.025em;line-height:1.2}
 .unifi-shell .app-version{font-size:11px;color:var(--ui-text-secondary)}
 .unifi-shell .brand-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--unifi-selected,var(--ui-bg-tertiary));color:var(--ui-text-primary)}
-.unifi-shell .top-actions{flex-wrap:wrap;gap:8px}
+.unifi-shell .top-actions{flex-wrap:wrap;justify-content:flex-end;margin-inline-start:auto;gap:8px}
+.unifi-shell .toolbar-appearance{display:inline-flex;align-items:center;flex:none;gap:12px}
 .unifi-shell .top-actions .connection{order:initial;flex-basis:auto}
 .unifi-shell .top-actions .refresh{margin-left:0}
 .unifi-shell .unifi-body{padding:0 18px 20px;min-width:0}
@@ -301,13 +310,12 @@ const CHROME_CSS = `
 .unifi-shell .ui-control{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:34px;padding:5px 10px;border:1px solid var(--ui-stroke-secondary);border-radius:6px;background:var(--ui-bg-card);color:var(--ui-text-primary);font:inherit;font-weight:650;cursor:pointer}
 .unifi-shell .ui-control:hover{background:var(--unifi-selected,var(--ui-bg-tertiary))}
 .unifi-shell .ui-control:focus-visible{outline:2px solid var(--unifi-accent,var(--ui-accent));outline-offset:2px}
-.unifi-shell .settings-gear{width:36px;height:36px;padding:0}
 .unifi-shell .appearance-control{display:inline-flex;gap:5px}
-.unifi-shell .appearance-option{width:28px;height:28px;min-height:28px;padding:0;color:var(--ui-text-secondary)}
+.unifi-shell :is(.settings-gear,.appearance-option){flex:none;width:32px;height:32px;min-height:32px;padding:0}
+.unifi-shell .appearance-option{color:var(--ui-text-secondary)}
+.unifi-shell .toolbar-glyph{display:block;flex:none}
 .unifi-shell .appearance-option[aria-pressed=true]{color:var(--ui-text-primary);background:var(--unifi-selected,var(--ui-bg-tertiary));border-color:var(--unifi-accent,var(--ui-accent))}
 .unifi-shell .appearance-option:focus-visible{outline:2px solid var(--unifi-accent,var(--ui-accent));outline-offset:2px}
-.unifi-shell .mode-sun{display:block;width:7px;height:7px;border:1px solid currentColor;border-radius:50%;box-shadow:0 -6px 0 -2px currentColor,0 6px 0 -2px currentColor,-6px 0 0 -2px currentColor,6px 0 0 -2px currentColor,-4px -4px 0 -2px currentColor,4px 4px 0 -2px currentColor,4px -4px 0 -2px currentColor,-4px 4px 0 -2px currentColor}
-.unifi-shell .mode-moon{display:block;width:12px;height:12px;border-radius:50%;box-shadow:-2px 2px 0 0 currentColor;transform:translate(1px,-1px)}
 .unifi-shell[data-appearance=light]{color-scheme:light;--unifi-canvas:#F8FAF7;--ui-bg-card:#EEF4EF;--ui-text-primary:#17302A;--ui-text-secondary:#17302A;--unifi-accent:#27674E;--unifi-selected:#D5EBDD;--ui-stroke-secondary:#A8BAB2}
 .unifi-shell[data-appearance=dark]{color-scheme:dark;--unifi-canvas:#111A19;--ui-bg-card:#1A2725;--ui-text-primary:#F3F8F5;--ui-text-secondary:#F3F8F5;--unifi-accent:#A8EBC9;--unifi-selected:#304D3D;--ui-stroke-secondary:#445953}
 .unifi-shell[data-appearance]:not([data-appearance=match]) :is(button,.table):focus-visible{outline-color:var(--unifi-accent)}
@@ -489,13 +497,21 @@ function ThemeMaker({ scope, palettes, resolved }) {
   ] });
 }
 
+function ToolbarGlyph({ name }) {
+  const paint = name === 'match' || name === 'system'
+    ? { fill: 'currentColor', fillRule: 'nonzero' }
+    : { fill: 'none', stroke: 'currentColor', strokeWidth: 1.65, strokeLinecap: 'round', strokeLinejoin: 'round' };
+  return jsx('svg', { className: 'toolbar-glyph', width: 20, height: 20, viewBox: '0 0 20 20',
+    'aria-hidden': true, focusable: 'false', children: jsx('path', { d: TOOLBAR_GLYPHS[name], ...paint }),
+  });
+}
+
 function AppearanceControl({ choice, choose }) {
   return jsx('div', { className: 'appearance-control', role: 'group', 'aria-label': 'Appearance mode',
     children: Object.entries(APPEARANCE).map(([mode, [label, glyph]]) => jsx('button', {
       type: 'button', className: 'ui-control appearance-option', 'aria-label': label, title: label,
       'aria-pressed': mode === choice, onClick: () => choose(mode),
-      children: jsx('span', { 'aria-hidden': true, className: `mode-${glyph}`,
-        children: mode === 'match' || mode === 'system' ? icon(glyph, '16px') : null }),
+      children: jsx(ToolbarGlyph, { name: glyph }),
     }, mode)),
   });
 }
@@ -615,12 +631,14 @@ function Page() {
       jsxs('div', { className: 'top-actions', children: [
       jsxs('div', { className: 'connection', children: [jsx(StatusDot, { tone: health.error || result.error ? 'bad' : result.data?.data?.degraded || result.data?.data?.summary?.critical > 0 ? 'warn' : configured ? 'good' : 'muted' }), jsx('span', { children: health.error ? 'Connection unavailable' : health.isLoading ? 'Checking configuration' : !configured ? 'Not configured' : result.error ? `${sourceLabel} · refresh failed` : result.data ? `${sourceLabel} · data loaded` : `${sourceLabel} · configured` })] }),
       jsx('span', { className: 'readonly muted', children: 'Read only' }),
-      jsx(AppearanceControl, appearance),
       jsx('div', { className: 'refresh', children: jsx(Button, { onClick: refresh, disabled: health.isFetching || result.isFetching, children: 'Refresh' }) }),
-      typeof ctx.registerSettingsPage === 'function' ? jsx('button', {
-        type: 'button', className: 'ui-control settings-gear', 'aria-label': 'UniFi Settings', title: 'UniFi Settings',
-        onClick: openSettings, children: icon('settings-gear', '18px'),
-      }) : null,
+      jsxs('div', { className: 'toolbar-appearance', children: [
+        jsx(AppearanceControl, appearance),
+        typeof ctx.registerSettingsPage === 'function' ? jsx('button', {
+          type: 'button', className: 'ui-control settings-gear', 'aria-label': 'UniFi Settings', title: 'UniFi Settings',
+          onClick: openSettings, children: jsx(ToolbarGlyph, { name: 'settings' }),
+        }) : null,
+      ] }),
       ] }),
     ] }),
     jsxs('div', { className: 'unifi-body', children: [

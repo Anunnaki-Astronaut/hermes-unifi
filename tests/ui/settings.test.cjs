@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { createHash } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const { resolve } = require('node:path');
 const { load, button, ROOT } = require('./harness.cjs');
@@ -16,9 +17,6 @@ test('dashboard masthead and sidebar share the native target glyph; both surface
   const title = dashboard.elements.find(node => node.props.className === 'brand-title');
   assert.deepEqual(Array.from(title.props.children, node => node.props.children), ['Hermes for UniFi', `v${version}`]);
   assert.ok(settings.text.includes(`v${version}`));
-  const gear = button(dashboard, 'UniFi Settings');
-  assert.equal(gear.title, 'UniFi Settings');
-  assert.equal(gear.children.props.name, 'settings-gear');
 });
 
 test('native Settings opens before configuration, delegates Agent settings using the profile at click, and returns', async () => {
@@ -78,6 +76,34 @@ test('dashboard maintains query keys, timing, source gating, Refresh and read-on
 });
 
 const modes = ['Match Desktop', 'System', 'Light', 'Dark'];
+// Full path digests from the approved Scrinium SHAPES, not a visual approximation.
+const approvedPaths = {
+  'Match Desktop': '78d4b0b4b060960e3d7fb5758b93d05f23efcf0ed97450c4cb80bcddf5f8ee3a',
+  'System': 'a324680a947cb032c277a89ec69d71b24b4060ab6b6fdf60d09391dabc055533',
+  'Light': '1a7ad474f1e50acfc191405486e96ef4e960c087ae57f64d6c1b0cba8a0fdc6b',
+  'Dark': '2480215768f1e4103aa29a6f7f5e177ae7d110fe178587c57a8ff70a18d74cca',
+  'UniFi Settings': '339eee87db1d6f42b69fceecbd66153f7d16e5eb4fa410828a7cd92ac1d003bb',
+};
+function assertToolbarGlyph(view, label) {
+  const index = view.elements.findIndex(node => node.type === 'button' && node.props['aria-label'] === label);
+  assert.ok(index >= 0, `Missing ${label} button`);
+  const svg = view.elements[index + 1];
+  assert.equal(svg.type, 'svg');
+  assert.deepEqual([svg.props.width, svg.props.height, svg.props.viewBox], [20, 20, '0 0 20 20']);
+  assert.equal(svg.props['aria-hidden'], true);
+  assert.equal(svg.props.focusable, 'false');
+  const path = svg.props.children;
+  assert.equal(path.type, 'path');
+  assert.equal(createHash('sha256').update(path.props.d).digest('hex'), approvedPaths[label]);
+  if (label === 'Match Desktop' || label === 'System') {
+    assert.equal(path.props.fill, 'currentColor');
+    assert.equal(path.props.fillRule, 'nonzero');
+  } else {
+    assert.equal(path.props.fill, 'none');
+    assert.deepEqual([path.props.stroke, path.props.strokeWidth, path.props.strokeLinecap, path.props.strokeLinejoin],
+      ['currentColor', 1.65, 'round', 'round']);
+  }
+}
 const appearance = view => view.elements[0].props['data-appearance'];
 
 test('selected dashboard tabs override the host pressed background with the plugin surface', async () => {
@@ -96,18 +122,33 @@ test('both surfaces have four icon-only, keyboard-accessible appearance choices'
     const group = view.find('div', 'Appearance mode');
     assert.equal(group?.role, 'group');
     assert.equal(view.elements[0].props.style, undefined, 'Match Desktop must inherit');
-    const glyphs = modes.map(label => {
+    for (const label of modes) {
       const control = button(view, label);
       assert.equal(control.title, label);
       assert.equal(control['aria-pressed'], label === 'Match Desktop');
-      assert.equal(control.children.type, 'span');
-      assert.equal(control.children.props['aria-hidden'], true);
-      return control.children.props.className;
-    });
-    assert.deepEqual(glyphs, ['mode-device-desktop', 'mode-color-mode', 'mode-sun', 'mode-moon']);
+      assertToolbarGlyph(view, label);
+    }
     assert.ok(view.elements.some(node => node.type === 'style' && /\.appearance-option:focus-visible/.test(node.props.children)));
     mount.unmount();
   }
+});
+
+test('dashboard toolbar places Refresh before the four modes and the separate Settings gear', async () => {
+  const app = await load();
+  const dashboard = app.dashboard().render();
+  const actions = dashboard.elements.find(node => node.props.className === 'top-actions');
+  const group = dashboard.elements.find(node => node.props.className === 'toolbar-appearance');
+  assert.deepEqual(Array.from(actions.props.children, node => node.props.className),
+    ['connection', 'readonly muted', 'refresh', 'toolbar-appearance']);
+  const [modeGroup, gear] = group.props.children;
+  assert.equal(modeGroup.type.name, 'AppearanceControl');
+  assert.equal(gear.props, button(dashboard, 'UniFi Settings'));
+  assert.equal(gear.props.title, 'UniFi Settings');
+  assert.equal(gear.props['aria-pressed'], undefined);
+  assertToolbarGlyph(dashboard, 'UniFi Settings');
+  const toolbarLabels = dashboard.elements.filter(node => node.type === 'button').slice(0, 6)
+    .map(node => node.props['aria-label'] ?? node.props.children);
+  assert.deepEqual(toolbarLabels, ['Refresh', ...modes, 'UniFi Settings']);
 });
 
 test('appearance syncs across surfaces and remount; profile changes reject stale writes', async () => {

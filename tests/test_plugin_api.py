@@ -40,7 +40,7 @@ def test_health(http,monkeypatch,configured):
     monkeypatch.setattr(api.client,'request_data',lambda _: pytest.fail('health contacted transport'))
     response = http.get('/health')
     assert response.status_code == 200
-    assert response.json() == {'ok':True,'configured':configured,'connected':None,'read_only':True,'version':'0.4.0','console':{'configured':False,'code':'not_configured'}}
+    assert response.json() == {'ok':True,'configured':configured,'connected':None,'read_only':True,'version':'0.4.1','console':{'configured':False,'code':'not_configured'}}
 
 
 def test_routes(http):
@@ -242,7 +242,12 @@ def test_brand_and_semantic_css(tmp_path):
     source = (ROOT/'desktop/plugin.js').read_text()
     css = source.split('const CSS = `', 1)[1].split('`;', 1)[0]
     assert not re.search(r'\.mark\b|className: [\'\"]mark[\'\"]', source)
-    assert not re.search(r'https?://|<img|<svg|jsx[s]?\([\'\"](?:img|svg)', source)
+    assert not re.search(r'https?://|<img|<svg|jsxs?\(\s*[\'\"](?:img|image|use)[\'\"]', source)
+    # Keep branding free of bespoke artwork. Only the shared toolbar renderer
+    # may create an SVG; settings.test.cjs checks all five approved paths.
+    toolbar = source.split('function ToolbarGlyph(', 1)[1].split('\n}\n', 1)[0]
+    svg = r'jsxs?\(\s*[\'\"]svg[\'\"]'
+    assert len(re.findall(svg, source)) == len(re.findall(svg, toolbar)) == 1
     assert re.search(r'\.unifi h1\{[^}]*font-size:24px;[^}]*font-weight:700', css)
     for tone, token in [('good', 'success'), ('warn', 'yellow'), ('bad', 'red'), ('muted', 'text-secondary')]:
         assert f'--unifi-{tone}:var(--ui-{token})' in css

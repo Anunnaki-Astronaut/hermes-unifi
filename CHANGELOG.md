@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.4.1 - 2026-11-29
+
+- Updated the UniFi Desktop toolbar with the five Scrinium icons: Match Desktop, System, Light, Dark, and a separate Settings gear. Appearance preferences, palettes, and read-only monitoring work as before.
+
 ## 0.4.0 - 2026-11-22
 
 - Added **Anunnaki** in both Light and Dark to Theme Maker. Apply either mode separately; Match Desktop stays the default, and existing palettes are kept.
